@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>SAM DASHBOARD</title>
+    <style>
+        /* کل استایل‌ها رو اینجا فیکس کردم که به هیچ فایل خارجی نیاز نباشه */
+        :root { --orange: #ff8c00; --dark: #0a0a0a; }
+        * { box-sizing: border-box; font-family: sans-serif; font-weight: bold; }
+        
+        body { 
+            margin: 0; background: var(--dark); color: white; 
+            /* یه بک‌گراند جایگزین گذاشتم که اگه عکس اصلی لود نشد، سایت زشت نشه */
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://w0.peakpx.com/wallpaper/44/149/HD-wallpaper-one-hundred-dollars-us-currency-american-money-american-dollar.jpg');
+            background-size: cover; background-attachment: fixed;
+        }
+
+        .container { padding: 15px; max-width: 1200px; margin: auto; }
+        
+        .header { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.9); padding: 15px; border-bottom: 2px solid var(--orange);
+            position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px);
+        }
+
+        .card { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,140,0,0.2);
+            border-radius: 15px; padding: 20px; margin-bottom: 15px; backdrop-filter: blur(10px);
+        }
+
+        .card-title { color: var(--orange); border-right: 4px solid var(--orange); padding-right: 10px; margin-bottom: 15px; }
+
+        #clock { font-size: 50px; text-align: center; color: white; text-shadow: 0 0 20px var(--orange); }
+        
+        .btn { 
+            background: var(--orange); color: black; border: none; padding: 12px; 
+            border-radius: 10px; width: 100%; cursor: pointer; font-size: 14px; margin-top: 10px;
+        }
+
+        input { 
+            width: 100%; padding: 12px; background: #111; border: 1px solid #333; 
+            color: white; border-radius: 10px; margin-top: 5px;
+        }
+
+        /* بخش پشتیبانی اختصاصی سام */
+        .footer { background: #000; border-top: 2px solid var(--orange); padding: 20px; text-align: center; margin-top: 20px; }
+        .social-link { 
+            display: inline-block; padding: 10px 20px; margin: 5px; 
+            background: rgba(255,140,0,0.1); color: var(--orange); 
+            text-decoration: none; border-radius: 10px; border: 1px solid var(--orange);
+        }
+
+        .dollar { position: fixed; top: -50px; z-index: 999; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div id="user-display">SAM SUPREME 👑</div>
+    <button onclick="rain()" style="background:none; border:1px solid var(--orange); color:var(--orange); padding:5px 10px; border-radius:5px;">💵 باران</button>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div id="clock">00:00:00</div>
+        <div id="date" style="text-align: center; color: var(--orange); margin-top: 5px;"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📝 لیست کارهای من</div>
+        <div id="todo-box"></div>
+        <input type="text" id="todo-input" placeholder="چی کار باید بکنیم؟">
+        <button class="btn" onclick="addTodo()">اضافه کردن</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🎵 پلیر شخصی</div>
+        <input type="file" id="music-up" hidden multiple onchange="loadMusic(this)">
+        <button class="btn" onclick="document.getElementById('music-up').click()">📂 انتخاب آهنگ</button>
+        <div id="list" style="margin-top:10px; max-height:100px; overflow:auto; font-size:12px;"></div>
+        <audio id="audio" controls style="width:100%; margin-top:10px; filter:invert(1);"></audio>
+    </div>
+</div>
+
+<div class="footer">
+    <div style="margin-bottom: 15px;">ارتباط مستقیم با سام</div>
+    <a href="https://ble.ir/HITlER_X" class="social-link">بله (HITlER_X)</a>
+    <a href="https://t.me/V8_SAM" class="social-link">تلگرام</a>
+    <a href="https://instagram.com/amo_3am" class="social-link">اینستاگرام</a>
+</div>
+
+<script>
+    // ساعت و تاریخ
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString('fa-IR');
+        document.getElementById('date').innerText = now.toLocaleDateString('fa-IR', {weekday:'long', day:'numeric', month:'long'});
+    }, 1000);
+
+    // تسک‌ها
+    function addTodo() {
+        const input = document.getElementById('todo-input');
+        if(!input.value) return;
+        const div = document.createElement('div');
+        div.style.padding = "10px; background:rgba(255,255,255,0.05); margin-top:5px; border-radius:5px; display:flex; justify-content:space-between;";
+        div.innerHTML = `<span>${input.value}</span><span onclick="this.parentElement.remove()" style="color:red; cursor:pointer">❌</span>`;
+        document.getElementById('todo-box').appendChild(div);
+        input.value = '';
+    }
+
+    // موزیک
+    const audio = document.getElementById('audio');
+    function loadMusic(input) {
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        for(let f of input.files) {
+            const d = document.createElement('div');
+            d.innerHTML = `🎵 ${f.name.substring(0,20)}...`;
+            d.onclick = () => { audio.src = URL.createObjectURL(f); audio.play(); };
+            d.style.cursor = "pointer";
+            d.style.padding = "5px";
+            list.appendChild(d);
+        }
+    }
+
+    // باران دلار
+    function rain() {
+        for(let i=0; i<20; i++) {
+            setTimeout(() => {
+                const d = document.createElement('div');
+                d.className = 'dollar';
+                d.innerHTML = '💵';
+                d.style.left = Math.random() * 100 + 'vw';
+                d.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(d);
+                setTimeout(() => d.remove(), 4000);
+            }, i * 200);
+        }
+    }
+</script>
+</body>
+</html>
